@@ -1,0 +1,74 @@
+name: Zomdroid BR Alpha 1 (debug APK)
+
+# Zomdroid BR fork CI. The upstream workflows in this repo only trigger on upstream branches
+# (keyboard-experimental, gamepad-support-patch) or by manual dispatch limited to master /
+# patch146, so none of them builds this fork's branches. This one builds the debug APK and runs
+# the unit tests on pushes to the Alpha 1 branch, on pull requests against master, and on
+# manual dispatch. Debug only: no signing secrets, nothing is published.
+
+on:
+  push:
+    branches: [ "agent/alpha1-identidade-preset" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+      with:
+        submodules: 'recursive'
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      with:
+        # The default is "tools platform-tools", and Google removed the legacy tools package
+        # from the SDK repository on 2026-09-14: the step fails without this.
+        packages: 'platform-tools'
+
+    - name: Install NDK
+      run: |
+        echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.1.10909125"
+        echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
+
+    - name: Cache Gradle packages
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Run unit tests
+      run: ./gradlew testDebugUnitTest
+
+    - name: Build Debug APK
+      run: ./gradlew assembleDebug
+
+    - name: Upload Debug APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: zomdroid-br-alpha1-debug-apk
+        path: app/build/outputs/apk/debug/*.apk
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: zomdroid-br-alpha1-test-results
+        path: app/build/test-results/
