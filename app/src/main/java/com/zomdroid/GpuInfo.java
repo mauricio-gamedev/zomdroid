@@ -128,6 +128,15 @@ public final class GpuInfo {
         return adrenoModel > 0;
     }
 
+    /** True on ARM Mali GPUs (Exynos, MediaTek, Tensor...), read from the driver's own strings. */
+    public boolean isMali() {
+        return containsMali(renderer) || containsMali(vendor);
+    }
+
+    static boolean containsMali(@Nullable String s) {
+        return s != null && s.toLowerCase(java.util.Locale.US).contains("mali");
+    }
+
     /**
      * The driver to start on. Non-Adreno keeps the system driver - Turnip is an Adreno driver and
      * there is nothing to offer a Mali or an Xclipse.

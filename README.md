@@ -2,7 +2,28 @@
 > While the original development is currently on hold, community-driven updates are being made.  
 > Check the [CHANGELOG](CHANGELOG.md) for the latest improvements. If you like the work that’s been done you can support it via [Buy me a Coffee](https://buymeacoffee.com/udarmolota).
 
-# Zomdroid
+# Zomdroid BR
+
+> [!IMPORTANT]
+> **Zomdroid BR** is a fork of [udarmolota/zomdroid](https://github.com/udarmolota/zomdroid)
+> (itself continuing the original Zomdroid), focused on **Exynos/Mali compatibility and
+> conservative memory presets** for phones the upstream defaults serve badly. The reference
+> device is a Galaxy S21 FE 5G (Exynos 2100, Mali-G78, 6 GB of RAM): on that class of hardware
+> **Build 41 is the primary target and Build 42 is experimental**, with closes from lack of
+> memory expected. This fork does not promise full compatibility with every Android device.
+> All upstream credits, the MIT licence and the third-party notices below and in
+> [NOTICE](NOTICE.md) are kept unchanged; fixes that are useful upstream are meant to be sent
+> back. Alpha 1 adds a device-diagnostics card in the app settings (model, SoC, GPU, RAM,
+> storage and a Build 41 / Build 42 verdict) and low-memory Mali presets (GL4ES with balanced
+> texture shrinking and a capped heap for Build 41; MobileGlues first with NG_GL4ES as the
+> fallback for experimental Build 42). Presets apply to new instances or by the player's own
+> tap in Settings, never over existing settings silently.
+>
+> The upstream download and signing notes below describe the upstream releases. Zomdroid BR
+> builds are signed with a different key, so they do not install as an update over an upstream
+> release; back up your instances before switching either way.
+
+# Zomdroid (upstream)
 
 **Zomdroid** is a launcher for [Project Zomboid](https://projectzomboid.com) on mobile Android devices.
 

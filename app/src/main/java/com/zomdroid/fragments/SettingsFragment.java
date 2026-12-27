@@ -691,7 +691,10 @@ public class SettingsFragment extends Fragment {
 
         binding.settingsPresetB42Btn.setText(build42.getLabelRes());
         binding.settingsPresetB42Btn.setOnClickListener(v -> confirmPreset(build42));
-        binding.settingsPresetB41Btn.setOnClickListener(v -> confirmPreset(SuggestedPreset.BUILD_41));
+        // On a 6 GB Mali phone this button is the conservative Zomdroid BR set, labelled as such.
+        SuggestedPreset build41 = SuggestedPreset.forBuild41();
+        binding.settingsPresetB41Btn.setText(build41.getLabelRes());
+        binding.settingsPresetB41Btn.setOnClickListener(v -> confirmPreset(build41));
 
         // Only where ZINK is the Build 42 default does the compatibility set need its own button;
         // everywhere else the "Build 42" button already is that set.
@@ -934,7 +937,7 @@ public class SettingsFragment extends Fragment {
         SuggestedPreset build42 = SuggestedPreset.forBuild42(SuggestedPreset.detectGpuVendor());
         markChosen(binding.settingsPresetB42Btn, current == build42);
         markChosen(binding.settingsPresetB42CompatBtn, current == SuggestedPreset.BUILD_42_COMPATIBILITY);
-        markChosen(binding.settingsPresetB41Btn, current == SuggestedPreset.BUILD_41);
+        markChosen(binding.settingsPresetB41Btn, current == SuggestedPreset.forBuild41());
     }
 
     /** Never a black box: list what will change, then apply only if the user agrees. */
@@ -951,6 +954,10 @@ public class SettingsFragment extends Fragment {
         for (String change : changes) message.append("• ").append(change).append('\n');
         if (preset == SuggestedPreset.BUILD_42_COMPATIBILITY)
             message.append(getString(R.string.preset_confirm_compat_note));
+        if (preset == SuggestedPreset.BUILD_41_MALI_LOW_MEMORY)
+            message.append(getString(R.string.preset_confirm_low_memory_note));
+        if (preset == SuggestedPreset.BUILD_42_MALI_EXPERIMENTAL)
+            message.append(getString(R.string.preset_confirm_mali_experimental_note));
 
         new AlertDialog.Builder(requireContext())
                 .setTitle(getString(R.string.preset_confirm_title, name))
