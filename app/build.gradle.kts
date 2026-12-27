@@ -58,8 +58,11 @@ android {
         applicationId = "com.zomdroid"
         minSdk = 30
         targetSdk = 35
-        versionCode = 160
-        versionName = "1.6.0"
+        // Zomdroid BR Alpha 1: fork of udarmolota/zomdroid 1.6.0. applicationId stays
+        // com.zomdroid in this alpha, so instances and data carry over; the version name and
+        // the app label are what tell the fork apart.
+        versionCode = 161
+        versionName = "1.6.0-br-alpha1"
 
         buildConfigField("String", "GIT_BUILD_ID", "\"$gitBuildId\"")
 

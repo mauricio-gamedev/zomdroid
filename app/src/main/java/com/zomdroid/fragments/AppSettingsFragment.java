@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 
+import com.zomdroid.DeviceDiagnostics;
 import com.zomdroid.LauncherPreferences;
 import com.zomdroid.R;
 import com.zomdroid.databinding.FragmentAppSettingsBinding;
@@ -36,6 +37,11 @@ public class AppSettingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Zomdroid BR Alpha 1: device diagnostics (model, SoC, GPU, RAM, storage and the
+        // Build 41 / Build 42 verdict). The GPU probe inside is a cached 1x1 EGL context.
+        binding.appSettingsDiagnosticsTv.setText(
+                DeviceDiagnostics.collect(requireContext()).report(requireContext()));
 
         ArrayAdapter<LauncherPreferences.ThemeMode> themeAdapter = new ArrayAdapter<>(
                 requireContext(),

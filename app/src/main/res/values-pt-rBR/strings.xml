@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Zomdroid</string>
+    <string name="app_name" translatable="false">Zomdroid BR</string>
 
     <string name="percentage_format" translatable="false">%d%%</string>
 
@@ -686,6 +686,30 @@
     <string name="preset_card_title">Presets sugeridos</string>
     <string name="preset_card_subtitle">Renderizador, redução de texturas, argumentos Java e resolução, tudo definido de uma vez</string>
     <string name="preset_name_b41">Build 41</string>
+    <string name="preset_name_b41_mali_low_memory">Build 41 — Mali, 6 GB (Zomdroid BR)</string>
+    <string name="preset_name_b42_mali_experimental">Build 42 — Mali experimental (Zomdroid BR)</string>
+    <string name="preset_confirm_low_memory_note">\n\nConjunto conservador para celulares Mali com 6 GB: GL4ES, encolhimento de textura equilibrado, economizador de memória e heap Java limitado, em escala de 720p.</string>
+    <string name="preset_confirm_mali_experimental_note">\n\nExperimental em 6 GB: MobileGlues primeiro, escala abaixo de 720p e economizador de memória. Se der problema, aplique o preset de compatibilidade da Build 42 (NG_GL4ES) como alternativa. Fechamentos por falta de memória são esperados em 6 GB.</string>
+    <!-- Diagnóstico do aparelho (Zomdroid BR Alpha 1). Veja DeviceDiagnostics. -->
+    <string name="diag_title">Diagnóstico do aparelho</string>
+    <string name="diag_subtitle">O que este celular é e qual build do jogo é o alvo principal nele. Somente leitura: nada é alterado aqui.</string>
+    <string name="diag_model">Modelo</string>
+    <string name="diag_soc">Chip (SoC)</string>
+    <string name="diag_gpu">GPU</string>
+    <string name="diag_ram">RAM</string>
+    <string name="diag_ram_value">%1$s no total, %2$s disponíveis agora</string>
+    <string name="diag_android">Android</string>
+    <string name="diag_storage">Armazenamento interno livre</string>
+    <string name="diag_unknown">desconhecido</string>
+    <string name="diag_profile_low_memory_mali">Perfil detectado: GPU Mali com 6 GB de RAM — os presets conservadores do Zomdroid BR se aplicam a este celular.</string>
+    <string name="diag_build41_verdict">Build 41: %1$s. Preset sugerido: %2$s.</string>
+    <string name="diag_build42_verdict">Build 42: %1$s. Preset sugerido: %2$s.</string>
+    <string name="diag_build42_experimental_note">Neste celular a Build 42 é experimental: pode até abrir, mas fechamentos por falta de memória são esperados. A Build 41 é o alvo principal aqui.</string>
+    <string name="diag_storage_low_note">Menos de 10 GB livres: o jogo precisa de 10–15 GB para baixar e instalar.</string>
+    <string name="diag_verdict_recommended">recomendada</string>
+    <string name="diag_verdict_with_limits">jogável com limites</string>
+    <string name="diag_verdict_experimental">experimental</string>
+    <string name="diag_verdict_not_recommended">não recomendada</string>
     <string name="preset_name_b42">Build 42</string>
     <string name="settings_backup_switch">Salvamento rápido (F10)</string>
     <string name="settings_etc2_cache_clear">Limpar</string>

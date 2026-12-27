@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Zomdroid</string>
+    <string name="app_name" translatable="false">Zomdroid BR</string>
 
     <string name="percentage_format" translatable="false">%d%%</string>
 
@@ -540,6 +540,30 @@
     <string name="preset_name_b42">Build 42</string>
     <string name="preset_name_b42_compat">Build 42 — compatibility</string>
     <string name="preset_name_b41">Build 41</string>
+    <string name="preset_name_b41_mali_low_memory">Build 41 — Mali, 6 GB (Zomdroid BR)</string>
+    <string name="preset_name_b42_mali_experimental">Build 42 — Mali experimental (Zomdroid BR)</string>
+    <string name="preset_confirm_low_memory_note">\n\nConservative set for 6 GB Mali phones: GL4ES, balanced texture shrinking, memory saver and a capped Java heap at a 720p-class scale.</string>
+    <string name="preset_confirm_mali_experimental_note">\n\nExperimental on 6 GB: MobileGlues first, below-720p scale and the memory saver. If it misbehaves, apply the Build 42 compatibility preset (NG_GL4ES) as the fallback. Closes from lack of memory are expected on 6 GB.</string>
+    <!-- Device diagnostics (Zomdroid BR Alpha 1). See DeviceDiagnostics. -->
+    <string name="diag_title">Device diagnostics</string>
+    <string name="diag_subtitle">What this phone is, and which game build is the primary target on it. Read-only: nothing is changed here.</string>
+    <string name="diag_model">Model</string>
+    <string name="diag_soc">Chip (SoC)</string>
+    <string name="diag_gpu">GPU</string>
+    <string name="diag_ram">RAM</string>
+    <string name="diag_ram_value">%1$s total, %2$s available now</string>
+    <string name="diag_android">Android</string>
+    <string name="diag_storage">Free internal storage</string>
+    <string name="diag_unknown">unknown</string>
+    <string name="diag_profile_low_memory_mali">Profile detected: Mali GPU with 6 GB of RAM — the conservative Zomdroid BR presets apply to this phone.</string>
+    <string name="diag_build41_verdict">Build 41: %1$s. Suggested preset: %2$s.</string>
+    <string name="diag_build42_verdict">Build 42: %1$s. Suggested preset: %2$s.</string>
+    <string name="diag_build42_experimental_note">On this phone Build 42 is experimental: it may start, but closes from lack of memory are expected. Build 41 is the primary target here.</string>
+    <string name="diag_storage_low_note">Less than 10 GB free: the game needs 10–15 GB to download and install.</string>
+    <string name="diag_verdict_recommended">recommended</string>
+    <string name="diag_verdict_with_limits">playable with limits</string>
+    <string name="diag_verdict_experimental">experimental</string>
+    <string name="diag_verdict_not_recommended">not recommended</string>
     <string name="preset_current">Currently applied: %1$s</string>
     <string name="preset_current_none">Currently applied: your own settings</string>
     <string name="preset_button_apply_suggested">Suggested preset</string>

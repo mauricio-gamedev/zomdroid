@@ -57,6 +57,16 @@ public class LauncherPreferences {
                     + " -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20"
                     + " -XX:-OmitStackTraceInFastThrow";
 
+    // Conservative Build 41 set for 6 GB Mali phones (Zomdroid BR Alpha 1): an explicit heap cap
+    // below JVM ergonomics leaves room for box64, GL4ES and textures, which is what keeps the
+    // Android low-memory killer away on a Galaxy S21 FE (Exynos 2100, 6 GB). SoftMaxHeapSize
+    // keeps the heap idling smaller; it may still grow to the cap under load.
+    public static final String BUILD_41_LOW_MEMORY_JVM_ARGS =
+            "-Xms256M -Xmx1536M -XX:SoftMaxHeapSize=1152M -XX:MaxGCPauseMillis=120"
+                    + " -XX:+UseStringDeduplication"
+                    + " -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20"
+                    + " -XX:-OmitStackTraceInFastThrow";
+
     // The Build 42 preset exactly as it shipped in 1.4.7, kept only so a bug report can tell
     // "pressed the button, on the older build" apart from "typed something by hand". The stored
     // JSON value wins over the constants above, so updating the app does NOT update an already
@@ -75,6 +85,8 @@ public class LauncherPreferences {
         String a = squashWhitespace(args);
         if (a.isEmpty()) return "none";
         if (a.equals(squashWhitespace(DEFAULT_JVM_ARGS))) return "default";
+        if (a.equals(squashWhitespace(BUILD_41_LOW_MEMORY_JVM_ARGS)))
+            return "Build 41 low-memory preset (Zomdroid BR)";
         if (a.equals(squashWhitespace(BUILD_42_JVM_ARGS))) return "Build 42 preset";
         if (a.equals(squashWhitespace(BUILD_42_JVM_ARGS_147)))
             return "Build 42 preset, 1.4.7 revision - re-apply";

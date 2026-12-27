@@ -37,7 +37,7 @@ public enum SuggestedPreset {
 
     /** Build 42 on Adreno, where ZINK works with no setup beyond a driver. */
     BUILD_42_QUALITY(R.string.preset_name_b42, LauncherPreferences.Renderer.ZINK_ZFA,
-            null, LauncherPreferences.BUILD_42_JVM_ARGS, Boolean.FALSE),
+            null, LauncherPreferences.BUILD_42_JVM_ARGS, Boolean.FALSE, 0.60f),
 
     /**
      * Build 42 everywhere else, and the fallback offered on Adreno when ZINK misbehaves.
@@ -52,7 +52,7 @@ public enum SuggestedPreset {
      * 2026-09-16 from field reports; NG now ignores 0, and we no longer write it).
      */
     BUILD_42_COMPATIBILITY(R.string.preset_name_b42_compat, LauncherPreferences.Renderer.NG_GL4ES,
-            null, LauncherPreferences.BUILD_42_JVM_ARGS, null),
+            null, LauncherPreferences.BUILD_42_JVM_ARGS, null, 0.60f),
 
     /**
      * Build 41. NG_GL4ES does not run on it at all, and ZINK would need an Adreno GPU and a driver,
@@ -62,7 +62,30 @@ public enum SuggestedPreset {
      * GL4ES honours LIBGL_SHRINK too and Build 41 is light enough not to need the picture damage.
      */
     BUILD_41(R.string.preset_name_b41, LauncherPreferences.Renderer.GL4ES,
-            null, LauncherPreferences.DEFAULT_JVM_ARGS, Boolean.FALSE);
+            null, LauncherPreferences.DEFAULT_JVM_ARGS, Boolean.FALSE, 0.60f),
+
+    /**
+     * Build 41 on a 6 GB Mali phone (Zomdroid BR Alpha 1; reference device: Galaxy S21 FE 5G,
+     * Exynos 2100 / Mali-G78, 6 GB). Build 41 is the primary target on that class of hardware:
+     * GL4ES, balanced texture shrinking, the memory saver and a capped heap, at a 720p-class
+     * render scale (67% of a 1080p panel). Offered instead of {@link #BUILD_41} only where the
+     * device profile matches, and applied to new instances or by the player's own tap - never
+     * written over existing settings silently.
+     */
+    BUILD_41_MALI_LOW_MEMORY(R.string.preset_name_b41_mali_low_memory,
+            LauncherPreferences.Renderer.GL4ES, "7" /* SHRINK_BALANCED, see below */,
+            LauncherPreferences.BUILD_41_LOW_MEMORY_JVM_ARGS, Boolean.TRUE, 0.67f),
+
+    /**
+     * Build 42 on the same 6 GB Mali profile: experimental. MobileGlues first (it is often the
+     * fastest renderer on Mali), with {@link #BUILD_42_COMPATIBILITY} (NG_GL4ES) as the
+     * fallback button. The Build 42 heap cap is kept as is - a long session needs most of it -
+     * and the render scale drops below 720p; even so, closes from lack of memory are expected
+     * on 6 GB and the diagnostics say so before the player commits to the install.
+     */
+    BUILD_42_MALI_EXPERIMENTAL(R.string.preset_name_b42_mali_experimental,
+            LauncherPreferences.Renderer.MOBILEGLUES_EXPERIMENTAL, "7" /* SHRINK_BALANCED, see below */,
+            LauncherPreferences.BUILD_42_JVM_ARGS, Boolean.TRUE, 0.55f);
 
     /**
      * Shrinks only textures above 512 and skips empty ones. Mode 1 shrinks everything including
@@ -70,12 +93,16 @@ public enum SuggestedPreset {
      * never goes into a one-tap preset. See the note in SettingsFragment: the modes are strategies,
      * not a scale.
      */
+    // The enum constants above spell this as the literal "7": enum constants initialise before
+    // static fields, so referencing SHRINK_BALANCED there is an illegal forward reference (and
+    // a qualified reference would still read null). Keep the two in sync.
     public static final String SHRINK_BALANCED = "7";
 
     public static final String SHRINK_KEY = "LIBGL_SHRINK";
 
-    /** Field-proven on every device we have data from; also what the reports run at. */
-    private static final float RENDER_SCALE = 0.60f;
+    // Render scale is per preset now: 0.60 is the field-proven upstream value; the Zomdroid BR
+    // low-memory sets use 0.67 (720p-class on a 1080p panel) for Build 41 and 0.55 for the
+    // experimental Build 42 set.
 
     /** The memory saver helps at or below this much RAM and is pointless above it. */
     private static final long MEMORY_SAVER_MAX_GB = 8;
@@ -85,14 +112,16 @@ public enum SuggestedPreset {
     private final String shrink;      // null clears LIBGL_SHRINK
     private final String jvmArgs;
     private final Boolean memorySaver; // null decides by installed RAM
+    private final float renderScale;
 
     SuggestedPreset(int labelRes, LauncherPreferences.Renderer renderer, String shrink,
-                    String jvmArgs, Boolean memorySaver) {
+                    String jvmArgs, Boolean memorySaver, float renderScale) {
         this.labelRes = labelRes;
         this.renderer = renderer;
         this.shrink = shrink;
         this.jvmArgs = jvmArgs;
         this.memorySaver = memorySaver;
+        this.renderScale = renderScale;
     }
 
     public int getLabelRes() {
@@ -107,16 +136,34 @@ public enum SuggestedPreset {
      * @param gpuVendor  as reported by InstallerService, e.g. "QUALCOMM"; may be null
      */
     public static SuggestedPreset forInstall(String presetName, String gpuVendor) {
-        if (presetName == null || !presetName.startsWith("Build 42")) return BUILD_41;
+        if (presetName == null || !presetName.startsWith("Build 42")) return forBuild41();
         return forBuild42(gpuVendor);
     }
 
+    /** The Build 41 set for this phone: the low-memory Mali set where that profile matches. */
+    public static SuggestedPreset forBuild41() {
+        return isLowMemoryMali() ? BUILD_41_MALI_LOW_MEMORY : BUILD_41;
+    }
+
     public static SuggestedPreset forBuild42(String gpuVendor) {
+        if (isLowMemoryMali()) return BUILD_42_MALI_EXPERIMENTAL;
         return QUALCOMM.equals(gpuVendor) ? BUILD_42_QUALITY : BUILD_42_COMPATIBILITY;
     }
 
     public static final String QUALCOMM = "QUALCOMM";
     public static final String MEDIATEK = "MEDIATEK";
+    public static final String EXYNOS = "EXYNOS";
+
+    /**
+     * The Zomdroid BR reference profile: a Mali GPU on a phone sold with 6 GB of RAM (MemTotal
+     * about 5.5 GB; an 8 GB phone reports 6.9 GB and up, so 6.5 GB is the dividing line - the
+     * same bound {@link Build42Requirements} uses). Unknown memory or GPU does not match: the
+     * conservative set is only handed out on a positive identification.
+     */
+    public static boolean isLowMemoryMali() {
+        long totalKb = HeapSizing.totalMemKb();
+        return totalKb > 0 && totalKb <= 6_500L * 1024 && GpuInfo.query().isMali();
+    }
 
     /**
      * Which SoC family this is, or null when it is neither. Only the two we have renderer evidence
@@ -135,6 +182,7 @@ public enum SuggestedPreset {
                 if (lower.contains("qualcomm") || lower.contains("snapdragon")) return QUALCOMM;
                 if (lower.contains("mediatek") || lower.contains("dimensity")
                         || lower.contains("helio")) return MEDIATEK;
+                if (lower.contains("exynos")) return EXYNOS;
             }
         } catch (Exception ignored) {}
 
@@ -158,6 +206,9 @@ public enum SuggestedPreset {
                     || lower.contains("snapdragon")) return QUALCOMM;
             if (lower.contains("mt") || lower.contains("mediatek")
                     || lower.contains("dimensity") || lower.contains("helio")) return MEDIATEK;
+            // Exynos boards report hardware like "exynos2100" and SOC_MODEL "s5e9840"-style
+            // part numbers; the plain name is the reliable half.
+            if (lower.contains("exynos")) return EXYNOS;
         }
 
         // Last resort, and what keeps Android 11 Snapdragons auto-detected without the SOC fields:
@@ -170,7 +221,9 @@ public enum SuggestedPreset {
 
     /** True where ZINK is the Build 42 default, i.e. where the compatibility set is worth offering separately. */
     public static boolean hasCompatibilityAlternative(String gpuVendor) {
-        return forBuild42(gpuVendor) == BUILD_42_QUALITY;
+        // Also true on the low-memory Mali profile, where the NG_GL4ES set is the fallback
+        // behind the experimental MobileGlues one.
+        return forBuild42(gpuVendor) != BUILD_42_COMPATIBILITY;
     }
 
     /**
@@ -193,7 +246,7 @@ public enum SuggestedPreset {
             @Override public LauncherPreferences.Renderer getRenderer() { return renderer; }
             @Override public String getJvmArgs() { return jvmArgs; }
             @Override public String getEnvVars() { return withShrink("", shrink); }
-            @Override public float getRenderScale() { return RENDER_SCALE; }
+            @Override public float getRenderScale() { return renderScale; }
             @Override public boolean isDebug() { return false; }
             @Override public boolean isMemorySaver() { return saver; }
             @Override public boolean isQuickSaveBackup() { return false; }
@@ -207,7 +260,7 @@ public enum SuggestedPreset {
         prefs.setRenderer(renderer);
         prefs.setEnvVars(withShrink(prefs.getEnvVars(), shrink));
         prefs.setJvmArgs(jvmArgs);
-        prefs.setRenderScale(RENDER_SCALE);
+        prefs.setRenderScale(renderScale);
         prefs.setMemorySaver(resolveMemorySaver(context));
         LauncherPreferences.VulkanDriver driver = resolveDriver(prefs);
         if (driver != null) prefs.setVulkanDriver(driver);
@@ -253,9 +306,9 @@ public enum SuggestedPreset {
         if (!jvmArgs.equals(prefs.getJvmArgs()))
             changes.add(context.getString(R.string.preset_change_jvm_args));
 
-        if (Math.abs(prefs.getRenderScale() - RENDER_SCALE) > 0.001f)
+        if (Math.abs(prefs.getRenderScale() - renderScale) > 0.001f)
             changes.add(context.getString(R.string.preset_change_render_scale,
-                    percent(prefs.getRenderScale()), percent(RENDER_SCALE)));
+                    percent(prefs.getRenderScale()), percent(renderScale)));
 
         LauncherPreferences.VulkanDriver driver = resolveDriver(prefs);
         if (driver != null && prefs.getVulkanDriver() != driver)
