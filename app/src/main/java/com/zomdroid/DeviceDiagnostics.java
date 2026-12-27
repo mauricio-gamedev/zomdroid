@@ -132,14 +132,25 @@ public final class DeviceDiagnostics {
         return hardware == null || hardware.trim().isEmpty() ? "?" : hardware.trim();
     }
 
-    /** RAM as sold, rounded up: a 6 GB phone reports about 5.5 GB of MemTotal. */
+    /**
+     * RAM as sold: MemTotal lands well under the number on the box (a 6 GB phone reports about
+     * 5.5 GB, an 8 GB one 6.9-7.6, a 12 GB one about 11), so the reported size is snapped up to
+     * the next marketed class. Plain rounding up is not enough: ceil(11.0) is 11, which is no
+     * class anyone sells and would demote a 12 GB phone's Build 42 verdict.
+     */
     public long marketedRamGb() {
         return marketedRamGb(totalRamBytes);
     }
 
+    private static final long[] MARKETED_RAM_CLASSES_GB = {2, 3, 4, 6, 8, 10, 12, 16, 18, 24};
+
     static long marketedRamGb(long totalRamBytes) {
         if (totalRamBytes <= 0) return 0;
-        return (long) Math.ceil(totalRamBytes / (1024.0 * 1024.0 * 1024.0));
+        double reportedGb = totalRamBytes / (1024.0 * 1024.0 * 1024.0);
+        for (long marketedClass : MARKETED_RAM_CLASSES_GB) {
+            if (reportedGb <= marketedClass) return marketedClass;
+        }
+        return (long) Math.ceil(reportedGb);
     }
 
     @NonNull

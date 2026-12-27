@@ -18,7 +18,11 @@ public class DeviceDiagnosticsTest {
     @Test
     public void marketedRamRoundsUp() {
         assertEquals(6, DeviceDiagnostics.marketedRamGb(kb(5.5) * 1024));
+        // The low end of the 8 GB range Build42Requirements documents (6.9-7.6 GB reported).
+        assertEquals(8, DeviceDiagnostics.marketedRamGb(kb(6.9) * 1024));
         assertEquals(8, DeviceDiagnostics.marketedRamGb(kb(7.3) * 1024));
+        // A 12 GB phone reporting 11.0 GB or less is still a 12 GB phone, not an 11 GB one.
+        assertEquals(12, DeviceDiagnostics.marketedRamGb(kb(10.9) * 1024));
         assertEquals(12, DeviceDiagnostics.marketedRamGb(kb(11.0) * 1024));
         assertEquals(0, DeviceDiagnostics.marketedRamGb(0));
     }
