@@ -73,7 +73,7 @@ public enum SuggestedPreset {
      * written over existing settings silently.
      */
     BUILD_41_MALI_LOW_MEMORY(R.string.preset_name_b41_mali_low_memory,
-            LauncherPreferences.Renderer.GL4ES, SHRINK_BALANCED,
+            LauncherPreferences.Renderer.GL4ES, "7" /* SHRINK_BALANCED, see below */,
             LauncherPreferences.BUILD_41_LOW_MEMORY_JVM_ARGS, Boolean.TRUE, 0.67f),
 
     /**
@@ -84,7 +84,7 @@ public enum SuggestedPreset {
      * on 6 GB and the diagnostics say so before the player commits to the install.
      */
     BUILD_42_MALI_EXPERIMENTAL(R.string.preset_name_b42_mali_experimental,
-            LauncherPreferences.Renderer.MOBILEGLUES_EXPERIMENTAL, SHRINK_BALANCED,
+            LauncherPreferences.Renderer.MOBILEGLUES_EXPERIMENTAL, "7" /* SHRINK_BALANCED, see below */,
             LauncherPreferences.BUILD_42_JVM_ARGS, Boolean.TRUE, 0.55f);
 
     /**
@@ -93,6 +93,9 @@ public enum SuggestedPreset {
      * never goes into a one-tap preset. See the note in SettingsFragment: the modes are strategies,
      * not a scale.
      */
+    // The enum constants above spell this as the literal "7": enum constants initialise before
+    // static fields, so referencing SHRINK_BALANCED there is an illegal forward reference (and
+    // a qualified reference would still read null). Keep the two in sync.
     public static final String SHRINK_BALANCED = "7";
 
     public static final String SHRINK_KEY = "LIBGL_SHRINK";
